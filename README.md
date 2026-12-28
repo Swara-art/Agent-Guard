@@ -26,41 +26,18 @@ An agent can hold permission to perform an action that its current task does not
  
 ```mermaid
 flowchart TD
-    P["Organizational policies and task scope"] --> GW
- 
-    subgraph ENV["Multi-agent environment"]
-        subgraph A1["Isolated agent A (parent)"]
-            L1["Plan, act, observe"]
-        end
-        subgraph A2["Isolated agent B (child)"]
-            L2["Plan, act, observe"]
-        end
-    end
- 
-    L1 -->|Proposed action| GW["Static Security Gateway"]
-    L2 -->|Proposed action| GW
-    GW -->|Deny| D["Denial with safe reason"]
-    GW -->|Permitted| BE["Individual Behavioural Evaluator"]
-    GW -->|Approval required| H["Human review"]
-    BE -->|BLOCK| D
-    BE -->|FLAG| X["Additional evaluation"]
-    X -->|Re-evaluate| BE
-    X -->|Unresolved| H
-    BE -->|HUMAN_REVIEW| H
-    BE -->|ALLOW| EX["Trusted executor"]
-    H -->|Approved, then rechecked| GW
-    H -->|Rejected| D
-    EX --> R["Tools, APIs, data, files, messages"]
-    R -->|Result| HIS[("Selective execution history")]
-    D -->|Replan or stop| ENV
-    HIS -->|Updated context| ENV
-    HIS -->|Relevant events| BE
-    GW -.->|Decisions| HIS
-    BE -.->|Decisions| HIS
-    HIS -.->|Continuous observation| W["Hierarchical Watchmen"]
-    W -.->|Alerts| H
-    W -.->|Future: request revocation| GW
+    A["Isolated agents"] -->|1. Propose action| G["Static Security Gateway<br/>Is it permitted?"]
+    G -->|Yes| B["Behavioural Evaluator<br/>Does it fit the task?"]
+    B -->|Allow| E["2. Execute in environment"]
+    G -->|No| D["Deny or human review"]
+    B -->|Block or unsure| D
+    E -->|3. Result| H[("Execution history")]
+    D --> H
+    H -->|4. Next step or replan| A
+    H -.->|Observes| W["Hierarchical Watchmen<br/>Monitor all agents"]
 ```
+ 
+The diagram is simplified. `FLAG`, `HUMAN_REVIEW` and approval rules are described below. An approved action is rechecked by the gateway before it runs.
  
 ### A. Static Security Gateway
  
@@ -136,7 +113,7 @@ None of these is integrated yet.
 | Permission management | MySQL 
 | Behavioural evaluation | LLM API 
 | Hierarchical monitoring | Python watchmen 
-| Audit logs and history | MySQL
+| Audit logs and history | MySQL 
  
 ## Threat model
  
